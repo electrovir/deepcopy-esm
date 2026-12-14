@@ -120,7 +120,21 @@ export function setValue(
         case typeArguments:
         case typeArray:
         case typeObject:
-            (collection as Record<string, unknown>)[key as string] = value;
+            if (key === '__proto__') {
+                /**
+                 * Plain assignment of a `__proto__` key (as created by `JSON.parse`) would replace
+                 * the copy's prototype instead of copying the key. `Object.defineProperty` is much
+                 * slower than assignment, so it's only used here.
+                 */
+                Object.defineProperty(collection, key, {
+                    value,
+                    enumerable: true,
+                    writable: true,
+                    configurable: true,
+                });
+            } else {
+                (collection as Record<string, unknown>)[key as string] = value;
+            }
             break;
         case typeMap:
             (collection as Map<unknown, unknown>).set(key, value);

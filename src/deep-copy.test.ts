@@ -432,6 +432,15 @@ describe(deepCopy.name, () => {
     });
 
     describe('recursively copy', () => {
+        it('keeps a JSON-parsed __proto__ key as an own property', () => {
+            const result = deepCopy(JSON.parse('{"__proto__": {"isAdmin": true}, "a": 1}'));
+
+            assert.deepEquals(Reflect.ownKeys(result), [
+                '__proto__',
+                'a',
+            ]);
+            assert.strictEquals(Object.getPrototypeOf(result), Object.prototype);
+        });
         it('can copy Arguments, it convert to an Array', () => {
             (function (one: number, two: number, three: number): void {
                 // eslint-disable-next-line prefer-rest-params
